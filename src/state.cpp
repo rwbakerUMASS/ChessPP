@@ -15,10 +15,10 @@ GameState::GameState()
         this->pieces[white][i].board = 0ULL;
     }
     this->turn = white;
-    this->castlingRights[black][king] = false;
-    this->castlingRights[black][queen] = false;
-    this->castlingRights[white][king] = false;
-    this->castlingRights[white][queen] = false;
+    this->castlingRights[black][king_side] = false;
+    this->castlingRights[black][queen_side] = false;
+    this->castlingRights[white][king_side] = false;
+    this->castlingRights[white][queen_side] = false;
     this->enPassant = BitBoard(0);
     this->halfmove = 0;
     this->fullmove = 0;
@@ -33,10 +33,10 @@ GameState::GameState(const GameState& other) {
         }
     }
     this->turn = other.turn;
-    this->castlingRights[black][king] = other.castlingRights[black][king];
-    this->castlingRights[black][queen] = other.castlingRights[black][queen];
-    this->castlingRights[white][king] = other.castlingRights[white][king];
-    this->castlingRights[white][queen] = other.castlingRights[white][queen];
+    this->castlingRights[black][king_side] = other.castlingRights[black][king_side];
+    this->castlingRights[black][queen_side] = other.castlingRights[black][queen_side];
+    this->castlingRights[white][king_side] = other.castlingRights[white][king_side];
+    this->castlingRights[white][queen_side] = other.castlingRights[white][queen_side];
     this->enPassant = other.enPassant;
     this->halfmove = other.halfmove;
     this->fullmove = other.fullmove;
@@ -58,10 +58,10 @@ void GameState::reset()
     this->pieces[black][king].board = 0x1000000000000000;
 
     this->turn = white;
-    this->castlingRights[black][king] = true;
-    this->castlingRights[black][queen] = true;
-    this->castlingRights[white][king] = true;
-    this->castlingRights[white][queen] = true;
+    this->castlingRights[black][king_side] = true;
+    this->castlingRights[black][queen_side] = true;
+    this->castlingRights[white][king_side] = true;
+    this->castlingRights[white][queen_side] = true;
     this->enPassant = BitBoard(0);
     this->halfmove = 0;
     this->fullmove = 0;

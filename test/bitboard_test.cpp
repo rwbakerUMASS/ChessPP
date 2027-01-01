@@ -44,10 +44,31 @@ public:
     }
 };
 
+class SetBitOperationsTC : public TestCase {
+public:
+    SetBitOperationsTC() {
+        this->name = "SetBitOperationsTC";
+    }
+    void run() override {
+        BitBoard empty;
+        if (empty.pieceCount() != 0) this->testFailed("empty bitboard should contain no set squares");
+
+        BitBoard full(~0ULL);
+        if (full.pieceCount() != 64) this->testFailed("full bitboard should contain 64 set squares");
+
+        BitBoard sparse((1ULL << 0) | (1ULL << 32) | (1ULL << 63));
+        vector<int> squares = sparse.findAllSet();
+        if (squares != vector<int>({0, 32, 63})) {
+            this->testFailed("findAllSet should return every set square in ascending order");
+        }
+    }
+};
+
 int main() {
     UnitTestSuite ts = UnitTestSuite("BitBoard");
     ts.addTestCase(new CheckSquareTC());
     ts.addTestCase(new PopSquareTC());
+    ts.addTestCase(new SetBitOperationsTC());
     ts.runAll();
     return 0;
 }

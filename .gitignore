@@ -1,4 +1,6 @@
 bin/
 logs/
+build/
 callgrind.out*
 massif*
+TODO.md

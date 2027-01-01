@@ -193,6 +193,8 @@ public:
         gs.pieces[white][king].setSquare(4);
         gs.pieces[white][rook].setSquare(0);
         gs.pieces[white][rook].setSquare(7);
+        gs.castlingRights[white][king_side] = true;
+        gs.castlingRights[white][queen_side] = true;
         vector<GameState> moves = gs.get_all_moves(white);
         if (moves.empty()) this->testFailed("this position is not checkmate, there are legal moves");
         for(GameState& move: moves)
