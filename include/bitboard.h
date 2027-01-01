@@ -7,6 +7,14 @@
 #include <vector>
 using namespace std;
 
+namespace BitBoardUtils
+{
+    int countTrailingZeros(uint64_t value);
+    int countSetBits(uint64_t value);
+    int translateSquare(std::string square);
+}
+
+
 class BitBoard
 {
 public:
