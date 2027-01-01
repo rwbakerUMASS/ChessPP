@@ -203,6 +203,21 @@ vector<GameState> GameState::get_all_moves(int color) const
                                     LOG_WARN("Attempted En passant capture on empty square " + to_string(capturedSquare));
                                 }
                             }
+                            if (i < 8 || i >= 56)
+                            {
+                                for (int promotionPiece = knight; promotionPiece <= queen; promotionPiece++)
+                                {
+                                    GameState promotionState = GameState(tmpState);
+                                    promotionState.pieces[color][p].popSquare(i);
+                                    promotionState.pieces[color][promotionPiece].setSquare(i);
+                                    promotionState.halfmove = 0;
+                                    promotionState.fullmove = (color == black) ? this->fullmove+1 : this->fullmove;
+                                    promotionState.turn = !color;
+                                    bool promotionValid = validMove && !promotionState.isCheck(color);
+                                    if(promotionValid) allMoves.push_back(promotionState);
+                                }
+                                continue;
+                            }
                         }
                         if (p == king)
                         {
