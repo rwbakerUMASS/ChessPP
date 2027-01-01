@@ -1,5 +1,21 @@
 #include "bitboard.h"
 #include "logger.h"
+#include <bit>
+#include <cstdint>
+
+namespace BitBoardUtils
+{
+    int countTrailingZeros(uint64_t value)
+    {
+        if (value == 0) return 64;
+        return std::countr_zero(value);
+    }
+
+    int countSetBits(uint64_t value)
+    {
+        return std::popcount(value);
+    }
+}
 
 BitBoard::BitBoard(/* args */)
 {
@@ -69,7 +85,7 @@ vector<int> BitBoard::findAllSet()
     uint64_t tempBoard = this->board;
     while(tempBoard != 0)
     {
-        int nextSet = __builtin_ctzll(tempBoard);
+        int nextSet = BitBoardUtils::countTrailingZeros(tempBoard);
         allSet.push_back(nextSet);
         tempBoard &= (tempBoard - 1);
     }
@@ -78,7 +94,7 @@ vector<int> BitBoard::findAllSet()
 
 int BitBoard::pieceCount() const
 {
-    return __builtin_popcountll(this->board);
+    return BitBoardUtils::countSetBits(this->board);
 }
 
 void BitBoard::print()
