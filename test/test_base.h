@@ -18,6 +18,10 @@ class TestCase {
             cout << this->name << ": fails because " << reason << endl;
             this->pass = false;
         }
+        void info(string info)
+        {
+            cout << this->name << ": " << info << endl;
+        }
 
 };
 

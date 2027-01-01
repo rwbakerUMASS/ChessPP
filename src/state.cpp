@@ -172,8 +172,10 @@ vector<GameState> GameState::get_all_moves(int color) const
                 {
                     if (tmpMoves.checkSquare(i))
                     {
+                        bool validMove = true;
                         bool irreversible = false;
                         GameState tmpState = GameState(*this);
+                        tmpState.enPassant = BitBoard(0);
                         tmpState.pieces[color][p].popSquare(s);
                         tmpState.pieces[color][p].setSquare(i);
                         if (tmpState.piecesMask(!color).checkSquare(i))
@@ -188,6 +190,19 @@ vector<GameState> GameState::get_all_moves(int color) const
                         if (p == pawn)
                         {
                             irreversible = true;
+                            if (i == s + 16 || i == s - 16)
+                            {
+                                tmpState.enPassant.setSquare((s+i)/2);
+                            }
+                            if (this->enPassant.checkSquare(i))
+                            {
+                                int capturedSquare = i + (color == white ? -8 : 8);
+                                if (!tmpState.pieces[!color][pawn].popSquare(capturedSquare)) 
+                                {
+                                    validMove = false;
+                                    LOG_WARN("Attempted En passant capture on empty square " + to_string(capturedSquare));
+                                }
+                            }
                         }
                         if (p == king)
                         {
@@ -202,7 +217,8 @@ vector<GameState> GameState::get_all_moves(int color) const
                         tmpState.halfmove = irreversible ? 0 : this->halfmove+1;
                         tmpState.fullmove = (color == black) ? this->fullmove+1 : this->fullmove;
                         tmpState.turn = !color;
-                        if(!tmpState.isCheck(color)) allMoves.push_back(tmpState);
+                        validMove = validMove && !tmpState.isCheck(color);
+                        if(validMove) allMoves.push_back(tmpState);
                     }
                 }
             }

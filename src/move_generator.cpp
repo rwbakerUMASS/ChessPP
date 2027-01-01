@@ -17,7 +17,7 @@ MoveGenerator::~MoveGenerator()
 BitBoard MoveGenerator::get_pawn_moves(int square, int color, const GameState& state) const
 {
     BitBoard allPieces = state.piecesMask();
-    BitBoard otherPieces = state.piecesMask(!color);
+    BitBoard otherPieces = state.piecesMask(!color).join(state.enPassant);
     BitBoard moves = pawnMoveTable.get_attacks(square, color).intersect(otherPieces);
     moves = moves.join(pawnMoveTable.get_moves(square, color).intersect(allPieces.invert()));
     if (color == white && square >= 8 && square <= 15)
@@ -34,9 +34,6 @@ BitBoard MoveGenerator::get_pawn_moves(int square, int color, const GameState& s
             if(allPieces.checkSquare(i)) moves.popSquare(i-8);
         }
     }
-    /*
-    Will worry about en passant later
-    */
     return moves;
 }
 
@@ -158,7 +155,7 @@ BitBoard MoveGenerator::get_moves(int type, int square, int color, const GameSta
         return get_queen_moves(square, color, state);
     case king:
         return get_king_moves(square, color, state);
-    
+
     default:
         LOG_ERROR("MoveGenerator::get_moves(): INVALID PIECE TYPE!");
         exit(1);

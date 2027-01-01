@@ -1,6 +1,7 @@
 #include "test_base.h"
 #include "state.h"
 #include "enums.h"
+#include "bitboard.h"
 #include <vector>
 
 class QueenCheckTC : public TestCase {
@@ -345,6 +346,83 @@ public:
     }
 };
     
+class EnPassantCaptureTC : public TestCase {
+public:
+    EnPassantCaptureTC() {
+        this->name = "EnPassantCaptureTC";
+    }
+    void run() override {
+        GameState gs;
+        gs.loadFen("nqrbknbr/ppp1pppp/8/3pP3/8/8/PPPP1PPP/NQRBKNBR w - d6 0 1");
+        if (!gs.pieces[white][pawn].checkSquare(BitBoardUtils::translateSquare("e5"))) {
+            this->testFailed("White pawn should be on e5");
+        }
+        if (!gs.pieces[black][pawn].checkSquare(BitBoardUtils::translateSquare("d5"))) {
+            this->testFailed("Black pawn should be on d5");
+        }
+        if (!gs.enPassant.checkSquare(BitBoardUtils::translateSquare("d6"))) {
+            this->testFailed("En passant square should be set to d6");
+        }
+        vector<GameState> moves = gs.get_all_moves(white);
+        bool enPassantFound = false;
+
+        for (GameState& move : moves) {
+            if (move.pieces[white][pawn].checkSquare(BitBoardUtils::translateSquare("d6"))
+                && !move.pieces[black][pawn].checkSquare(BitBoardUtils::translateSquare("d5"))) {
+                enPassantFound = true;
+                break;
+            }
+        }
+
+        if (!enPassantFound) this->testFailed("black pawn should be able to be captured en passant at d6");
+
+        GameState gs2;
+        gs2.loadFen("rnbqkbnr/ppp1pppp/8/5P2/3pP3/8/PPPP2PP/RNBQKBNR b - e3 0 1");
+        if (!gs2.pieces[white][pawn].checkSquare(BitBoardUtils::translateSquare("e4"))) {
+            this->testFailed("White pawn should be on e4");
+        }
+        if (!gs2.pieces[black][pawn].checkSquare(BitBoardUtils::translateSquare("d4"))) {
+            this->testFailed("Black pawn should be on d4");
+        }
+        if (!gs2.enPassant.checkSquare(BitBoardUtils::translateSquare("e3"))) {
+            this->testFailed("En passant square should be set to e3");
+        }
+        moves = gs2.get_all_moves(black);
+        enPassantFound = false;
+
+        for (GameState& move : moves) {
+            if (move.pieces[black][pawn].checkSquare(BitBoardUtils::translateSquare("e3"))
+                && !move.pieces[white][pawn].checkSquare(BitBoardUtils::translateSquare("e4"))) {
+                enPassantFound = true;
+                break;
+            }
+        }
+
+        if (!enPassantFound) this->testFailed("white pawn should be able to be captured en passant at e3");
+    }
+};
+
+class EnPassantClearedTC : public TestCase {
+public:
+    EnPassantClearedTC() {
+        this->name = "EnPassantClearedTC";
+    }
+    void run() override {
+        GameState gs;
+        gs.loadFen("rnbqkbnr/ppp1pppp/8/3pP3/8/8/PPPP1PPP/NQRBKNBR w - d6 0 1");
+        vector<GameState> moves = gs.get_all_moves(white);
+        bool enPassantFound = false;
+
+        for (GameState& move : moves) {
+            if (move.enPassant.checkSquare(BitBoardUtils::translateSquare("d6"))) {
+                enPassantFound = true;
+                break;
+            }
+        }
+
+        if (enPassantFound) this->testFailed("en passant square should be cleared from d6 after white's move");
+    }
+};
 
 int main() {
     UnitTestSuite ts = UnitTestSuite("Game State");
@@ -366,6 +444,8 @@ int main() {
     ts.addTestCase(new SimpleCaptureTC());
     ts.addTestCase(new BasicCheckmateTC());
     ts.addTestCase(new StartingBoardMoveCountTC());
+    ts.addTestCase(new EnPassantCaptureTC());
+    ts.addTestCase(new EnPassantClearedTC());
     ts.runAll();
     return 0;
 }

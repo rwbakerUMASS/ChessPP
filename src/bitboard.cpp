@@ -15,6 +15,13 @@ namespace BitBoardUtils
     {
         return std::popcount(value);
     }
+
+    int translateSquare(std::string square)
+    {
+        int rank = square[1] - '1';
+        int file = square[0] - 'a';
+        return rank * 8 + file;
+    }
 }
 
 BitBoard::BitBoard(/* args */)
