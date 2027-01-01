@@ -287,6 +287,46 @@ public:
     }
 };
 
+class PawnPromotionTC : public TestCase {
+public:
+    PawnPromotionTC() {
+        this->name = "PawnPromotionTC";
+    }
+
+    void run() override {
+        GameState gs;
+        gs.loadFen("7k/P7/8/8/8/8/8/7K w - - 0 1");
+        vector<GameState> moves = gs.get_all_moves(white);
+        int promotionCount = 0;
+        int promotionPieces[6] = {0, 0, 0, 0, 0, 0};
+
+        for (const GameState& move : moves) {
+            if (!move.pieces[white][knight].checkSquare(BitBoardUtils::translateSquare("a8")) &&
+                !move.pieces[white][bishop].checkSquare(BitBoardUtils::translateSquare("a8")) &&
+                !move.pieces[white][rook].checkSquare(BitBoardUtils::translateSquare("a8")) &&
+                !move.pieces[white][queen].checkSquare(BitBoardUtils::translateSquare("a8"))) {
+                continue;
+            }
+            promotionCount++;
+            for (int piece = knight; piece <= queen; piece++) {
+                if (move.pieces[white][piece].checkSquare(BitBoardUtils::translateSquare("a8"))) promotionPieces[piece]++;
+            }
+            if (move.pieces[white][pawn].checkSquare(BitBoardUtils::translateSquare("a8"))) {
+                this->testFailed("Promoted pawn should be replaced by a promotion piece");
+            }
+        }
+
+        if (promotionCount != 4) {
+            this->testFailed("Pawn should have four promotion moves, got " + std::to_string(promotionCount));
+        }
+        for (int piece = knight; piece <= queen; piece++) {
+            if (promotionPieces[piece] != 1) {
+                this->testFailed("Pawn promotion did not produce exactly one move for piece " + std::to_string(piece));
+            }
+        }
+    }
+};
+
 class SimpleCaptureTC : public TestCase {
 public:
     SimpleCaptureTC() {
@@ -441,6 +481,7 @@ int main() {
     ts.addTestCase(new KnightJumpTC());
     ts.addTestCase(new PawnBlockedTC());
     ts.addTestCase(new PawnDoubleMoveTC());
+    ts.addTestCase(new PawnPromotionTC());
     ts.addTestCase(new SimpleCaptureTC());
     ts.addTestCase(new BasicCheckmateTC());
     ts.addTestCase(new StartingBoardMoveCountTC());
