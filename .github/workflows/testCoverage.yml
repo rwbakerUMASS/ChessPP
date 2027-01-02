@@ -17,3 +17,14 @@ jobs:
         run: ctest --test-dir build -T Test
       - name: Generate coverage report
         run: ctest --test-dir build -T Coverage
+
+      - name: Upload coverage data
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-data
+          path: |
+            build/Testing/**/Coverage.xml
+            build/Testing/Temporary/LastCoverage.log
+            build/**/*.gcda
+            build/**/*.gcno
+          if-no-files-found: error
