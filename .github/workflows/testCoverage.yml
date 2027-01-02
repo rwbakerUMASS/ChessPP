@@ -15,5 +15,31 @@ jobs:
 
       - name: Run tests
         run: ctest --test-dir build -T Test
+
       - name: Generate coverage report
         run: ctest --test-dir build -T Coverage
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Install gcovr
+        run: python -m pip install gcovr
+
+      - name: Generate detailed coverage reports
+        run: |
+          mkdir -p coverage
+          gcovr --root . --object-directory build --xml-pretty --xml coverage/coverage.xml --html-details coverage/index.html
+
+      - name: Upload coverage data
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-data
+          path: |
+            coverage/
+            build/Testing/**/Coverage.xml
+            build/Testing/Temporary/LastCoverage.log
+            build/**/*.gcda
+            build/**/*.gcno
+          if-no-files-found: error
