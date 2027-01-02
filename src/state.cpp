@@ -176,8 +176,6 @@ vector<GameState> GameState::get_all_moves(int color) const
                         bool irreversible = false;
                         GameState tmpState = GameState(*this);
                         tmpState.enPassant = BitBoard(0);
-                        tmpState.pieces[color][p].popSquare(s);
-                        tmpState.pieces[color][p].setSquare(i);
                         if (tmpState.piecesMask(!color).checkSquare(i))
                         {
                             for (int otherPiece = 0; otherPiece < 6; otherPiece++)
@@ -223,12 +221,38 @@ vector<GameState> GameState::get_all_moves(int color) const
                         {
                             tmpState.castlingRights[color][king_side] = false;
                             tmpState.castlingRights[color][queen_side] = false;
+                            if (i == s + 2)
+                            {
+                                bool castlingAllowed = !tmpState.isCheck(color);
+                                castlingAllowed = castlingAllowed && !tmpState.isSquareAttacked(s + 1, color) && !tmpState.isSquareAttacked(s + 2, color);
+                                if (!castlingAllowed) validMove = false;
+                                if (tmpState.pieces[color][rook].popSquare(s + 3)) {
+                                    tmpState.pieces[color][rook].setSquare(s + 1);
+                                } else {
+                                    LOG_WARN("Attempted king-side castling without rook at " + to_string(s + 3));
+                                    validMove = false;  
+                                }
+                            }
+                            if (i == s - 2)
+                            {
+                                bool castlingAllowed = !tmpState.isCheck(color);
+                                castlingAllowed = castlingAllowed && !tmpState.isSquareAttacked(s - 1, color) && !tmpState.isSquareAttacked(s - 2, color);
+                                if (!castlingAllowed) validMove = false;
+                                if (tmpState.pieces[color][rook].popSquare(s - 4)) {
+                                    tmpState.pieces[color][rook].setSquare(s - 1);
+                                } else {
+                                    LOG_WARN("Attempted queen-side castling without rook at " + to_string(s - 4));
+                                    validMove = false;
+                                }
+                            }
                         }
                         if (p == rook)
                         {
                             if(s%8 == 0) tmpState.castlingRights[color][queen_side] = false;
                             if(s%8 == 7) tmpState.castlingRights[color][king_side] = false;
                         }
+                        tmpState.pieces[color][p].popSquare(s);
+                        tmpState.pieces[color][p].setSquare(i);
                         tmpState.halfmove = irreversible ? 0 : this->halfmove+1;
                         tmpState.fullmove = (color == black) ? this->fullmove+1 : this->fullmove;
                         tmpState.turn = !color;

@@ -121,6 +121,8 @@ BitBoard MoveGenerator::get_queen_moves(int square, int color, const GameState& 
 BitBoard MoveGenerator::get_king_moves(int square, int color, const GameState& state) const
 {
     BitBoard myPieces = state.piecesMask(color);
+    BitBoard otherPieces = state.piecesMask(!color);
+    BitBoard allPieces = myPieces.join(otherPieces);
     BitBoard moves;
     int directions[8] = {-9, -8, -7, 1, 9, 8, 7, -1};
     for (int d = 0; d < 8; ++d) {
@@ -134,7 +136,28 @@ BitBoard MoveGenerator::get_king_moves(int square, int color, const GameState& s
 
         moves.setSquare(nextSq);
     }
-
+    if (state.castlingRights[color][king_side])
+    {
+        BitBoard rookSquare = state.pieces[color][rook];
+        if (rookSquare.checkSquare(square + 3))
+        {
+            if (!allPieces.checkSquare(square + 1) && !allPieces.checkSquare(square + 2))
+            {
+                moves.setSquare(square + 2);
+            }
+        }
+    }
+    if (state.castlingRights[color][queen_side]) 
+    {
+        BitBoard rookSquare = state.pieces[color][rook];
+        if (rookSquare.checkSquare(square - 4))
+        {
+            if (!allPieces.checkSquare(square - 1) && !allPieces.checkSquare(square - 2) && !allPieces.checkSquare(square - 3))
+            {
+                moves.setSquare(square - 2);
+            }
+        }
+    }
     return moves;
 }
 
