@@ -464,6 +464,133 @@ public:
     }
 };
 
+class CastlingTC : public TestCase {
+public:
+    CastlingTC() {
+        this->name = "CastlingTC";
+    }
+    void run() override {
+        GameState gs;
+        gs.loadFen("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
+        vector<GameState> whiteMoves = gs.get_all_moves(white);
+        bool kingSideCastleFound = false;
+        bool queenSideCastleFound = false;
+        for (GameState& move : whiteMoves) {
+            if (move.pieces[white][king].checkSquare(BitBoardUtils::translateSquare("g1")) &&
+                move.pieces[white][rook].checkSquare(BitBoardUtils::translateSquare("f1"))) {
+                kingSideCastleFound = true;
+            }
+            if (move.pieces[white][king].checkSquare(BitBoardUtils::translateSquare("c1")) &&
+                move.pieces[white][rook].checkSquare(BitBoardUtils::translateSquare("d1"))) {
+                queenSideCastleFound = true;
+            }
+        }
+        if (!kingSideCastleFound) this->testFailed("King-side castling should be available for white");
+        if (!queenSideCastleFound) this->testFailed("Queen-side castling should be available for white");
+        vector<GameState> blackMoves = gs.get_all_moves(black);
+        kingSideCastleFound = false;
+        queenSideCastleFound = false;
+        for (GameState& move : blackMoves) {
+            if (move.pieces[black][king].checkSquare(BitBoardUtils::translateSquare("g8")) &&
+                move.pieces[black][rook].checkSquare(BitBoardUtils::translateSquare("f8"))) {
+                kingSideCastleFound = true;
+            }
+            if (move.pieces[black][king].checkSquare(BitBoardUtils::translateSquare("c8")) &&
+                move.pieces[black][rook].checkSquare(BitBoardUtils::translateSquare("d8"))) {
+                queenSideCastleFound = true;
+            }
+        }
+        if (!kingSideCastleFound) this->testFailed("King-side castling should be available for black");
+        if (!queenSideCastleFound) this->testFailed("Queen-side castling should be available for black");
+    }
+};
+
+class CastlingWhenInCheckTC : public TestCase {
+public:
+    CastlingWhenInCheckTC() {
+        this->name = "CastlingWhenInCheckTC";
+    }
+    void run() override {
+        GameState gs;
+        gs.loadFen("3kr3/8/8/8/8/8/8/R3K2R w KQ - 0 1");
+        vector<GameState> whiteMoves = gs.get_all_moves(white);
+        for (GameState& move : whiteMoves) {
+            if (move.pieces[white][king].checkSquare(BitBoardUtils::translateSquare("g1")) ||
+                move.pieces[white][king].checkSquare(BitBoardUtils::translateSquare("c1"))) {
+                this->testFailed("Castling should not be allowed when in check");
+            }
+        }
+    }
+};
+
+class CastlingThroughCheckTC : public TestCase {
+public:
+    CastlingThroughCheckTC() {
+        this->name = "CastlingThroughCheckTC";
+    }
+    void run() override {
+        GameState gs;
+        gs.loadFen("4k1r1/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
+        vector<GameState> whiteMoves = gs.get_all_moves(white);
+        for (GameState& move : whiteMoves) {
+            if (move.pieces[white][king].checkSquare(BitBoardUtils::translateSquare("g1"))) {
+                this->testFailed("King-side castling should not be allowed through check for white");
+            }
+        }
+        gs.loadFen("r3k2r/8/8/8/8/8/8/4K1R1 w KQkq - 0 1");
+        vector<GameState> blackMoves = gs.get_all_moves(black);
+        for (GameState& move : blackMoves) {
+            if (move.pieces[black][king].checkSquare(BitBoardUtils::translateSquare("g8"))) {
+                this->testFailed("King-side castling should not be allowed through check for black");
+            }
+        }
+    }
+};
+
+class CastlingBlockedByPieceTC : public TestCase {
+public:
+    CastlingBlockedByPieceTC() {
+        this->name = "CastlingBlockedByPieceTC";
+    }
+    void run() override {
+        GameState gs;
+        gs.loadFen("r3k2r/8/8/8/8/8/8/RN2K2R b KQkq - 0 1");
+        vector<GameState> whiteMoves = gs.get_all_moves(white);
+        for (GameState& move : whiteMoves) {
+            if (move.pieces[white][king].checkSquare(BitBoardUtils::translateSquare("c1"))) {
+                this->testFailed("Castling should not be allowed when blocked by own piece");
+            }
+        }
+        gs.loadFen("r3k2r/8/8/8/8/8/8/Rn2K2R w KQkq - 0 1");
+        whiteMoves = gs.get_all_moves(white);
+        for (GameState& move : whiteMoves) {
+            if (move.pieces[white][king].checkSquare(BitBoardUtils::translateSquare("c1"))) {
+                this->testFailed("Castling should not be allowed when blocked by opponent piece");
+            }
+        }
+    }
+};
+
+class CastlingRightsClearedTC : public TestCase {
+public:
+    CastlingRightsClearedTC() {
+        this->name = "CastlingRightsClearedTC";
+    }
+    void run() override {
+        GameState gs;
+        gs.loadFen("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
+        vector<GameState> whiteMoves = gs.get_all_moves(white);
+        for (GameState& move : whiteMoves) {
+            if (move.pieces[white][king].checkSquare(BitBoardUtils::translateSquare("g1")) ||
+                move.pieces[white][king].checkSquare(BitBoardUtils::translateSquare("c1"))) {
+                if (move.castlingRights[white][king_side] || move.castlingRights[white][queen_side]) {
+                    this->testFailed("Castling rights should be cleared after castling");
+                }
+            }
+        }
+    }
+};
+
 int main() {
     UnitTestSuite ts = UnitTestSuite("Game State");
     ts.addTestCase(new QueenCheckTC());
@@ -487,6 +614,11 @@ int main() {
     ts.addTestCase(new StartingBoardMoveCountTC());
     ts.addTestCase(new EnPassantCaptureTC());
     ts.addTestCase(new EnPassantClearedTC());
+    ts.addTestCase(new CastlingTC());
+    ts.addTestCase(new CastlingWhenInCheckTC());
+    ts.addTestCase(new CastlingThroughCheckTC());
+    ts.addTestCase(new CastlingBlockedByPieceTC());
+    ts.addTestCase(new CastlingRightsClearedTC());
     ts.runAll();
     return 0;
 }

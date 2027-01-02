@@ -20,10 +20,10 @@ int main()
     gs.reset();
     gs.print();
 
-    mm.timeLimit=10000;
-    mm.depth=50;
+    mm.timeLimit=1000;
+    mm.depth=10;
     int color = white;
-    for (int i = 0; i < 10; i++)
+    for (int i = 0; i < 50; i++)
     {
         gs = mm.selectMove(gs,color);
         color = !color;
