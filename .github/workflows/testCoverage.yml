@@ -1,0 +1,19 @@
+name: Test Coverage
+on: workflow_dispatch
+jobs:
+  test-coverage:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S . -B build -DENABLE_COVERAGE=ON
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Run tests
+        run: ctest --test-dir build -T Test
+      - name: Generate coverage report
+        run: ctest --test-dir build -T Coverage

@@ -33,7 +33,7 @@ add_executable(ChessPP
 )
 chesspp_configure_target(ChessPP)
 
-enable_testing()
+include(CTest)
 
 add_executable(state_test
     test/state_test.cpp
@@ -64,3 +64,11 @@ add_executable(move_generator_benchmark
 )
 chesspp_configure_target(move_generator_benchmark)
 add_test(NAME move_generator_benchmark COMMAND move_generator_benchmark)
+
+option(ENABLE_COVERAGE "Enable code coverage" OFF)
+if(ENABLE_COVERAGE)
+    target_compile_options(state_test PRIVATE -O0 -g --coverage)
+    target_link_options(state_test PRIVATE --coverage)
+    target_compile_options(bitboard_test PRIVATE -O0 -g --coverage)
+    target_link_options(bitboard_test PRIVATE --coverage)
+endif()
